@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free Drop: free PC games on Epic, Steam and Xbox</title>
+<meta name="claude:search" content="A neon dark gaming-style tracker of free PC games on Epic Games Store, Steam and Xbox. Glowing arcade look with an animated grid. Filter by store or by keep forever versus limited-time play. Each game card shows a time-left bar and a claim button. Expired offers hide automatically.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#070a14; --surface:#0e1326; --text:#e9eeff; --muted:#8f9bc2; --line:#232b4d;
+  --cyan:#19f0ff; --pink:#ff2bd6; --lime:#9dff4a; --amber:#ffb020;
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:500 1.15rem/1.5 "Rajdhani",system-ui,sans-serif;
+  background:radial-gradient(60rem 30rem at 15% -10%,rgba(139,92,255,.28),transparent 60%),
+             radial-gradient(50rem 28rem at 95% 5%,rgba(25,240,255,.16),transparent 60%),var(--bg)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+/* animated neon floor */
+.grid{position:fixed;left:-60%;right:-60%;bottom:0;height:55vh;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(25,240,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,43,214,.3) 1px,transparent 1px);
+  background-size:56px 56px;transform:perspective(420px) rotateX(64deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(to top,#000,transparent 90%);mask-image:linear-gradient(to top,#000,transparent 90%);
+  animation:flow 2.4s linear infinite}
+@keyframes flow{to{background-position:0 56px,56px 0}}
+
+.wrap{max-width:54rem;margin:0 auto;padding:0 1.25rem 3rem}
+header{padding:1.5rem 0 .25rem;font:900 1.35rem "Orbitron",sans-serif;color:var(--cyan);
+  text-shadow:0 0 12px rgba(25,240,255,.8)}
+h1{font:900 clamp(2rem,6vw,3.4rem)/1.1 "Orbitron",sans-serif;margin:1.5rem 0 .75rem}
+h1 .n{color:var(--pink);text-shadow:0 0 10px rgba(255,43,214,.9),0 0 32px rgba(255,43,214,.5)}
+.lead{color:var(--muted);max-width:38rem;margin:0 0 1.5rem}
+.lead b{color:var(--text)}
+
+.filters{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;margin-bottom:1.25rem}
+.group{display:flex;gap:.45rem;flex-wrap:wrap}
+.group button{font:600 1rem "Rajdhani",sans-serif;padding:.45rem 1rem;border-radius:999px;border:1px solid var(--line);
+  background:rgba(14,19,38,.7);color:var(--text);cursor:pointer;transition:box-shadow .2s,border-color .2s,transform .2s}
+.group button:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.group button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px rgba(25,240,255,.55),inset 0 0 10px rgba(25,240,255,.2)}
+
+ul{list-style:none;margin:0;padding:0;display:grid;gap:.85rem}
+li{--c:var(--cyan);position:relative;display:flex;gap:1rem;justify-content:space-between;align-items:center;
+  padding:1rem 1.15rem;background:linear-gradient(100deg,rgba(14,19,38,.95),rgba(14,19,38,.8));
+  border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;
+  transition:transform .25s,box-shadow .25s,border-color .25s;backdrop-filter:blur(4px)}
+li[data-s="Epic"]{--c:var(--pink)}
+li[data-s="Steam"]{--c:var(--cyan)}
+li[data-s="Xbox"]{--c:var(--lime)}
+li:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 10px 34px -10px var(--c),0 0 0 1px var(--c)}
+li.enter{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.info{min-width:0;flex:1}
+.title{font:700 1.05rem "Orbitron",sans-serif;margin-bottom:.15rem}
+.meta{color:var(--muted);font-size:1rem}
+.store{color:var(--c);font-weight:600}
+.badge.keep{color:var(--lime)}
+.badge.play{color:var(--amber)}
+.note{color:var(--muted);font-size:.95rem;opacity:.85}
+.bar{height:5px;border-radius:99px;background:var(--line);margin-top:.6rem;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c),#fff);box-shadow:0 0 10px var(--c);transform-origin:left;transition:width .6s}
+
+.claim{flex:none;text-decoration:none;font:700 .85rem "Orbitron",sans-serif;padding:.7rem 1.05rem;border-radius:8px;
+  color:var(--c);border:1px solid var(--c);transition:background .2s,color .2s,box-shadow .2s}
+.claim:hover{background:var(--c);color:#070a14;box-shadow:0 0 22px var(--c)}
+.empty{padding:1.25rem;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.empty a{color:var(--cyan)}
+footer{margin-top:2rem;color:var(--muted);font-size:1rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.snd{font:600 .95rem "Rajdhani",sans-serif;padding:.35rem .9rem;border-radius:999px;border:1px solid var(--line);background:rgba(14,19,38,.7);color:var(--muted);cursor:pointer;text-shadow:none;transition:box-shadow .2s,color .2s,border-color .2s}
+.snd[aria-pressed="true"]{border-color:var(--lime);color:var(--lime);box-shadow:0 0 12px rgba(157,255,74,.5)}
+.soon{--c:var(--cyan);display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;justify-content:space-between;text-decoration:none;margin-bottom:1.25rem;padding:.85rem 1.15rem;border-radius:12px;border:1px solid var(--c);background:linear-gradient(100deg,rgba(14,19,38,.95),rgba(14,19,38,.7));box-shadow:0 0 22px -6px var(--c),inset 0 0 18px -10px var(--c);transition:transform .25s}
+.soon[hidden]{display:none}
+.soon:hover{transform:translateY(-2px)}
+.soon[data-s="Epic"]{--c:var(--pink)}
+.soon[data-s="Steam"]{--c:var(--cyan)}
+.soon[data-s="Xbox"]{--c:var(--lime)}
+.soon .lbl{color:var(--c);font-weight:600}
+.soon .gt{font:700 1rem "Orbitron",sans-serif;flex:1 1 12rem}
+.soon .tm{font:700 1.25rem "Orbitron",sans-serif;color:var(--c);text-shadow:0 0 10px var(--c);font-variant-numeric:tabular-nums}
+.soon.hot .tm{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.soon.hot .tm{animation:none}.soon,.snd{transition:none}}
+@media (max-width:34rem){li{flex-direction:column;align-items:stretch}.claim{text-align:center}}
+@media (prefers-reduced-motion:reduce){.grid{animation:none}li.enter{animation:none}li,.group button{transition:none}}
+</style>
+</head>
+<body>
+<div class="grid" aria-hidden="true"></div>
+<div class="wrap">
+  <header><span>Free Drop</span><button class="snd" id="snd" aria-pressed="true">Sound on</button></header>
+  <main>
+    <h1><span class="n" id="count">0</span> free games<br>to grab right now</h1>
+    <p class="lead">Epic, Steam and Xbox in one list for PC. Ended offers disappear on their own. Last updated <b id="stamp">loading</b>.</p>
+
+    <a class="soon" id="soon" href="#" target="_blank" rel="noopener" hidden><span class="lbl">Ending soonest</span><span class="gt"></span><span class="tm"></span></a>
+
+    <div class="filters">
+      <div class="group" role="group" aria-label="Store" id="stores"></div>
+      <div class="group" role="group" aria-label="Type" id="kinds"></div>
+    </div>
+
+    <ul id="list"></ul>
+    <div class="empty" id="empty" hidden></div>
+
+    <footer>
+      Keep forever means the game stays in your library. Limited-time play means it is free only until the offer ends. Always confirm the price on the store page before you claim.
+    </footer>
+  </main>
+</div>
+
+<script>
+/* ===== 1. THE GAME LIST: loaded from games.json, which the GitHub Action refreshes ===== */
+const EPIC  = 'https://store.epicgames.com/en-US/free-games';
+const STEAM = 'https://store.steampowered.com/search/?maxprice=free&specials=1';
+const XBOX  = 'https://www.xbox.com/en-US/games/free-play-days';
+let GAMES = [];
+const HUBS = { Epic:EPIC, Steam:STEAM, Xbox:XBOX };
+
+/* ===== 2. THE CODE: builds the page from the list ===== */
+let store = 'All', kind = 'All', firstRender = true, shownCount = 0;
+const list = document.getElementById('list');
+const empty = document.getElementById('empty');
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WEEK = 7 * 864e5;
+
+function left(ms) {
+  const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+  if (d > 0) return d + 'd ' + h + 'h left';
+  if (h > 0) return h + 'h ' + (m % 60) + 'm left';
+  return (m % 60) + 'm left';
+}
+
+/* Filter buttons are built once, so keyboard focus is never lost */
+function makeButtons(id, items, getter, setter) {
+  const box = document.getElementById(id);
+  items.forEach(([value, label]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.dataset.v = value;
+    b.onclick = () => { setter(value); render(); };
+    box.appendChild(b);
+  });
+}
+function syncButtons() {
+  document.querySelectorAll('#stores button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === store));
+  document.querySelectorAll('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === kind));
+}
+makeButtons('stores', [['All','All stores'],['Epic','Epic'],['Steam','Steam'],['Xbox','Xbox']], null, v => store = v);
+makeButtons('kinds', [['All','Everything'],['keep','Keep forever'],['play','Limited-time play']], null, v => kind = v);
+
+function countUp(to) {
+  const el = document.getElementById('count');
+  if (calm || !firstRender) { el.textContent = to; return; }
+  const start = performance.now();
+  (function tick(t) {
+    const p = Math.min(1, (t - start) / 800);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  })(start);
+}
+
+function render() {
+  const now = Date.now();
+  const live = GAMES.filter(g => new Date(g.e).getTime() > now);
+  countUp(live.length);
+  syncButtons();
+
+  const shown = live
+    .filter(g => (store === 'All' || g.s === store) && (kind === 'All' || g.k === kind))
+    .sort((a, b) => new Date(a.e) - new Date(b.e));
+
+  list.innerHTML = '';
+  shown.forEach((g, i) => {
+    const end = new Date(g.e);
+    const li = document.createElement('li');
+    li.dataset.s = g.s;
+    li.style.setProperty('--i', i);
+    if (firstRender && !calm) li.classList.add('enter');
+
+    const info = document.createElement('div'); info.className = 'info';
+    const title = document.createElement('div'); title.className = 'title'; title.textContent = g.t;
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const st = document.createElement('span'); st.className = 'store'; st.textContent = g.s;
+    const badge = document.createElement('span'); badge.className = 'badge ' + g.k;
+    badge.textContent = g.k === 'keep' ? 'Keep forever' : 'Limited-time play';
+    meta.append(st, ', ', badge, ', ' + left(end - now) + ' (ends ' +
+      end.toLocaleString([], { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) + ')');
+    const note = document.createElement('div'); note.className = 'note'; note.textContent = g.n;
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const fill = document.createElement('i');
+    fill.style.width = Math.max(4, Math.min(100, ((end - now) / WEEK) * 100)) + '%';
+    bar.appendChild(fill);
+    info.append(title, meta, note, bar);
+
+    const a = document.createElement('a');
+    a.className = 'claim'; a.href = g.u; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = g.k === 'keep' ? 'Claim on ' + g.s : 'Open on ' + g.s;
+    li.append(info, a);
+    list.appendChild(li);
+  });
+
+  if (shown.length === 0) {
+    empty.hidden = false;
+    empty.textContent = 'Nothing matches right now. ';
+    const a = document.createElement('a');
+    a.href = store !== 'All' ? HUBS[store] : EPIC; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Check the ' + (store === 'All' ? 'Epic' : store) + ' page for new offers.';
+    empty.appendChild(a);
+  } else {
+    empty.hidden = true;
+  }
+  firstRender = false;
+}
+/* ===== 3. SOUND EFFECTS: tiny beeps made with the browser, no audio files ===== */
+let soundOn = true;
+try { soundOn = localStorage.getItem('fd-sound') !== 'off'; } catch (e) {}
+let audio = null;
+function tone(freq, delay, dur, vol, type) {
+  const t0 = audio.currentTime + delay;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(audio.destination);
+  o.start(t0); o.stop(t0 + dur);
+}
+function beep(kind) {
+  if (!soundOn) return;
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    if (kind === 'hover') tone(900, 0, 0.05, 0.025, 'sine');
+    if (kind === 'click') { tone(520, 0, 0.08, 0.05, 'square'); tone(780, 0.06, 0.09, 0.05, 'square'); }
+    if (kind === 'claim') [520, 780, 1040].forEach((f, i) => tone(f, i * 0.07, 0.1, 0.05, 'square'));
+  } catch (e) {}
+}
+const sndBtn = document.getElementById('snd');
+function syncSound() {
+  sndBtn.setAttribute('aria-pressed', soundOn);
+  sndBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+}
+sndBtn.onclick = () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('fd-sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  syncSound();
+  beep('click');
+};
+syncSound();
+document.addEventListener('click', e => {
+  if (e.target.closest('.group button')) beep('click');
+  else if (e.target.closest('.claim, .soon')) beep('claim');
+});
+if (window.matchMedia('(hover: hover)').matches) {
+  document.addEventListener('mouseover', e => {
+    const li = e.target.closest('li');
+    if (li && !li.contains(e.relatedTarget)) beep('hover');
+  });
+}
+
+/* ===== 4. ENDING SOONEST BANNER: ticks every second ===== */
+const soon = document.getElementById('soon');
+let soonKey = null;
+function clock(ms) {
+  const s = Math.floor(ms / 1000), d = Math.floor(s / 86400);
+  const p = n => String(n).padStart(2, '0');
+  return (d ? d + 'd ' : '') + p(Math.floor(s % 86400 / 3600)) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60);
+}
+function updateSoon() {
+  const now = Date.now();
+  const live = GAMES.filter(g => new Date(g.e) > now).sort((a, b) => new Date(a.e) - new Date(b.e));
+  if (!live.length) { soon.hidden = true; return; }
+  const g = live[0], ms = new Date(g.e) - now;
+  if (soonKey && soonKey !== g.t) render();
+  soonKey = g.t;
+  soon.hidden = false;
+  soon.dataset.s = g.s;
+  soon.href = g.u;
+  soon.querySelector('.gt').textContent = g.t + ' on ' + g.s;
+  soon.querySelector('.tm').textContent = clock(ms);
+  soon.classList.toggle('hot', ms < 36e5);
+}
+
+function load() {
+  return fetch('games.json', { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => {
+      GAMES = d.games || [];
+      const st = document.getElementById('stamp');
+      if (st && d.updated) st.textContent = new Date(d.updated).toLocaleString([], { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' });
+      render(); updateSoon();
+    })
+    .catch(() => {
+      empty.hidden = false;
+      empty.textContent = 'Could not load games.json. Open this site from its GitHub Pages link, not as a local file.';
+    });
+}
+load();
+setInterval(updateSoon, 1000);
+setInterval(render, 60000);
+setInterval(load, 15 * 60000);
+</script>
+</body>
+</html>
