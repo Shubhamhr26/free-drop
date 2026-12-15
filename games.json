@@ -1,22 +1,6 @@
 {
-  "updated": "2026-12-13T13:28:29.908Z",
+  "updated": "2026-12-15T00:06:23.471Z",
   "games": [
-    {
-      "t": "Palworld",
-      "s": "Steam",
-      "k": "play",
-      "e": "2026-12-14T18:00:00Z",
-      "n": "Limited-time free play.",
-      "u": "https://store.steampowered.com/search/?maxprice=free&specials=1"
-    },
-    {
-      "t": "Marathon",
-      "s": "Steam",
-      "k": "play",
-      "e": "2026-12-14T18:00:00Z",
-      "n": "Limited-time free play.",
-      "u": "https://store.steampowered.com/search/?maxprice=free&specials=1"
-    },
     {
       "t": "Skull and Bones Deluxe Edition",
       "s": "Epic",
