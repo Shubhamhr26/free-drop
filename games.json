@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T19:50:06.705Z",
+  "updated": "2026-12-15T19:53:04.783Z",
   "games": [
     {
       "t": "Skull and Bones Deluxe Edition",
@@ -8,7 +8,11 @@
       "e": "2026-12-17T16:00:00.000Z",
       "n": "Free to keep on the Epic Games Store until the offer ends.",
       "u": "https://store.epicgames.com/en-US/p/skull-and-bones--deluxe-edition",
-      "auto": true
+      "auto": true,
+      "image": "https://cdn1.epicgames.com/offer/0c05e0889c3e42a4be1d81077d6e653a/EGST_Edition_Thumbnail_1920X1080_1920x1080-2d37d0c820514baa97ee137291b9b4c9",
+      "currentPrice": "0",
+      "currency": "USD",
+      "priceRegion": "US"
     },
     {
       "t": "ARK: Survival Ascended",
@@ -16,7 +20,13 @@
       "k": "play",
       "e": "2026-12-17T18:00:00Z",
       "n": "Limited-time free play. Check the Steam page for the exact terms.",
-      "u": "https://store.steampowered.com/search/?maxprice=free&specials=1"
+      "u": "https://store.steampowered.com/app/2399830",
+      "appId": 2399830,
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2399830/d934813ca531af0fce69fe36bc972f1c90d1aa19/header.jpg?t=1793226168",
+      "originalPrice": "$44.99",
+      "purchasePrice": "$11.24",
+      "currency": "USD",
+      "priceRegion": "US"
     }
   ]
 }
