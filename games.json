@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-18T11:51:22.995Z",
+  "updated": "2026-12-18T17:13:29.865Z",
   "games": [
     {
-      "t": "My Time at Sandrock",
+      "t": "PlateUp!",
       "s": "Epic",
       "k": "keep",
-      "e": "2026-12-18T16:00:00.000Z",
+      "e": "2026-12-19T16:00:00.000Z",
       "n": "Free to keep on the Epic Games Store until the offer ends.",
-      "u": "https://store.epicgames.com/en-US/p/my-time-at-sandrock",
+      "u": "https://store.epicgames.com/en-US/p/plateup-a99631",
       "auto": true,
-      "image": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S1_2560x1440-12c91c4639a51adc5d9064f72a35efe5",
+      "image": "https://cdn1.epicgames.com/spt-assets/c77b556bacac4a69b76989c30e1731a7/plateup-komv5.png",
       "currentPrice": "0",
       "currency": "USD",
       "priceRegion": "US"
