@@ -61,6 +61,27 @@ async function steam() {
   return d.specials.items.filter(i => i.discount_percent === 100 && i.final_price === 0 && i.original_price > 0 && Number(i.discount_expiration) * 1000 > Date.now() && Number.isSafeInteger(i.id) && (i.type === 0 || i.type === undefined))
     .map(i => ({ t: i.name, s: 'Steam', k: 'keep', e: new Date(i.discount_expiration * 1000).toISOString(), n: '100 percent off on Steam for a limited time. Claim it to keep it.', u: `${STEAM}/app/${i.id}`, appId: i.id, auto: true, ...steamMetadata(i) }));
 }
+
+// GamerPower: free public API for Steam, Xbox and PlayStation giveaways (credit GamerPower.com on the site).
+// Only offers with an explicit end date are kept, so the existing expiry logic keeps working.
+async function gamerpower() {
+  const d = await getJSON('https://www.gamerpower.com/api/filter?platform=steam.xbox-one.xbox-series-xs.ps4.ps5&type=game&sort-by=date');
+  if (!Array.isArray(d)) return []; // the API answers with an object when nothing matches
+  const out = [];
+  for (const x of d) {
+    if (x.status !== 'Active' || !/^\d{4}-\d\d-\d\d/.test(x.end_date || '')) continue;
+    const p = x.platforms || '';
+    const store = /xbox/i.test(p) ? 'Xbox' : /ps4|ps5|playstation/i.test(p) ? 'PlayStation' : /steam/i.test(p) ? 'Steam' : null;
+    const end = Date.parse(String(x.end_date).replace(' ', 'T') + 'Z');
+    const title = nonempty(String(x.title ?? '').replace(/\s*\([^)]*\)\s*giveaway\s*$/i, '').replace(/\s*giveaway\s*$/i, ''));
+    const link = https(x.open_giveaway_url) || https(x.gamerpower_url);
+    if (!store || !title || !link || !Number.isFinite(end)) continue;
+    const trial = /free (play )?weekend|free play days|free trial/i.test(`${x.title} ${x.description}`);
+    const worth = nonempty(x.worth) && x.worth !== 'N/A' ? x.worth.trim() : undefined;
+    out.push({ t: title, s: store, k: trial ? 'play' : 'keep', e: new Date(end).toISOString(), n: 'Found by GamerPower. Check the store page for the exact terms.', u: link, image: https(x.image) || https(x.thumbnail), originalPrice: worth, auto: true, src: 'gp' });
+  }
+  return out;
+}
 function steamId(g) {
   const id = Number(g.appId || g.appid);
   if (Number.isSafeInteger(id) && id > 0) return id;
@@ -104,9 +125,9 @@ const prev = await readJSON('games.json', { games: [] });
 const manual = await readJSON('manual.json', []);
 if (!Array.isArray(manual)) throw Error('manual.json must contain an array');
 let games = [];
-for (const [name, fn] of [['Epic', epic], ['Steam', steam]]) {
+for (const [name, fn] of [['Epic', epic], ['Steam', steam], ['GamerPower', gamerpower]]) {
   try { const got = await fn(); console.log(`${name}: ${got.length} free game(s)`); games.push(...got); }
-  catch (err) { console.warn(`${name} failed (${err.message}). Keeping previous ${name} entries.`); games.push(...(prev.games || []).filter(g => g.s === name && g.auto)); }
+  catch (err) { console.warn(`${name} failed (${err.message}). Keeping previous ${name} entries.`); games.push(...(prev.games || []).filter(g => g.auto && (name === 'GamerPower' ? g.src === 'gp' : g.s === name && g.src !== 'gp'))); }
 }
 games.push(...manual);
 const now = Date.now(), seen = new Set();
