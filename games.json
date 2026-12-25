@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-25T09:45:32.273Z",
+  "updated": "2026-12-25T18:11:06.240Z",
   "games": [
     {
-      "t": "Sea of Stars: Sunset Edition",
+      "t": "DEATHLOOP",
       "s": "Epic",
       "k": "keep",
-      "e": "2026-12-25T16:00:00.000Z",
+      "e": "2026-12-26T16:00:00.000Z",
       "n": "Free to keep on the Epic Games Store until the offer ends.",
-      "u": "https://store.epicgames.com/en-US/p/sea-of-stars-sunset-edition-c9cf97",
+      "u": "https://store.epicgames.com/en-US/p/deathloop",
       "auto": true,
-      "image": "https://cdn1.epicgames.com/spt-assets/97b217e3fcfc497b8b465e415e100e91/sea-of-stars-sunset-edition-e1dt5.jpg",
+      "image": "https://cdn1.epicgames.com/salesEvent/salesEvent/EGS_DEATHLOOP_ArkaneStudios_S1_2560x1440-bf6d342edbd2411ccf24e326852fca93",
       "currentPrice": "0",
       "currency": "USD",
       "priceRegion": "US"
