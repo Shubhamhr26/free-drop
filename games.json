@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-26T09:18:11.712Z",
+  "updated": "2026-12-26T17:12:53.963Z",
   "games": [
     {
-      "t": "DEATHLOOP",
+      "t": "UNBEATABLE",
       "s": "Epic",
       "k": "keep",
-      "e": "2026-12-26T16:00:00.000Z",
+      "e": "2026-12-27T16:00:00.000Z",
       "n": "Free to keep on the Epic Games Store until the offer ends.",
-      "u": "https://store.epicgames.com/en-US/p/deathloop",
+      "u": "https://store.epicgames.com/en-US/p/unbeatable-e0ea49",
       "auto": true,
-      "image": "https://cdn1.epicgames.com/salesEvent/salesEvent/EGS_DEATHLOOP_ArkaneStudios_S1_2560x1440-bf6d342edbd2411ccf24e326852fca93",
+      "image": "https://cdn1.epicgames.com/spt-assets/d87816d1c9bf4a348d604fe9e0eadf4e/unbeatable-1cwd2.jpg",
       "currentPrice": "0",
       "currency": "USD",
       "priceRegion": "US"
