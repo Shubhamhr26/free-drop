@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-27T12:28:10.879Z",
+  "updated": "2026-12-27T19:21:50.734Z",
   "games": [
     {
-      "t": "UNBEATABLE",
+      "t": "Monument Valley 3",
       "s": "Epic",
       "k": "keep",
-      "e": "2026-12-27T16:00:00.000Z",
+      "e": "2026-12-28T16:00:00.000Z",
       "n": "Free to keep on the Epic Games Store until the offer ends.",
-      "u": "https://store.epicgames.com/en-US/p/unbeatable-e0ea49",
+      "u": "https://store.epicgames.com/en-US/p/monument-valley-3-e8f642",
       "auto": true,
-      "image": "https://cdn1.epicgames.com/spt-assets/d87816d1c9bf4a348d604fe9e0eadf4e/unbeatable-1cwd2.jpg",
+      "image": "https://cdn1.epicgames.com/spt-assets/4b555b48044646f78cb7a98425cc083e/monument-valley-3-128ta.png",
       "currentPrice": "0",
       "currency": "USD",
       "priceRegion": "US"
