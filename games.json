@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T20:35:51.816Z",
+  "updated": "2026-12-28T21:23:04.525Z",
   "games": [
     {
       "t": "Alien: Isolation",
@@ -13,6 +13,16 @@
       "currentPrice": "0",
       "currency": "USD",
       "priceRegion": "US"
+    }
+  ],
+  "upcoming": [
+    {
+      "t": "Mystery Game 14 - Holiday Sale 2026",
+      "s": "Epic",
+      "start": "2026-12-29T16:00:00.000Z",
+      "e": "2026-12-30T16:00:00.000Z",
+      "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
+      "u": "https://store.epicgames.com/en-US/p/[]"
     }
   ]
 }
