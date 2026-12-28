@@ -7,6 +7,8 @@ const EPIC_PAGE = `https://store.epicgames.com/${LOCALE}/free-games`;
 const STEAM = 'https://store.steampowered.com';
 const cc = COUNTRY.toLowerCase();
 const region = { priceRegion: COUNTRY };
+const SITE = 'https://shubhamhr26.github.io/free-drop/';
+const upcoming = [];
 async function getJSON(url) {
   const r = await fetch(url, { headers: { 'user-agent': 'free-drop-bot/2.0', accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
@@ -42,6 +44,13 @@ async function epic() {
   const now = Date.now(), out = [];
   for (const el of items) {
     const offers = (el.promotions?.promotionalOffers ?? []).flatMap(p => p.promotionalOffers ?? []);
+    // Announced next free game (Epic publishes it a week ahead)
+    const up = (el.promotions?.upcomingPromotionalOffers ?? []).flatMap(p => p.promotionalOffers ?? [])
+      .find(o => o.discountSetting?.discountPercentage === 0 && Date.parse(o.startDate) > now);
+    if (up && el.title) {
+      const upSlug = (el.productSlug || el.urlSlug || el.offerMappings?.[0]?.pageSlug || el.catalogNs?.mappings?.[0]?.pageSlug || '').replace(/\/home$/, '');
+      upcoming.push({ t: el.title, s: 'Epic', start: new Date(up.startDate).toISOString(), e: new Date(up.endDate).toISOString(), image: epicMetadata(el).image, u: upSlug ? `https://store.epicgames.com/${LOCALE}/p/${upSlug}` : EPIC_PAGE });
+    }
     const live = offers.find(o => o.discountSetting?.discountPercentage === 0 && Date.parse(o.startDate) <= now && Date.parse(o.endDate) > now);
     if (!live || !el.title) continue;
     // If the regional price explicitly disagrees with the free offer, do not advertise it.
@@ -67,7 +76,6 @@ async function steam() {
 async function gamerpower() {
   const d = await getJSON('https://www.gamerpower.com/api/filter?platform=steam.xbox-one.xbox-series-xs.ps4.ps5&type=game&sort-by=date');
   if (!Array.isArray(d)) return []; // the API answers with an object when nothing matches
-    console.log(`GamerPower raw: ${d.length} item(s), ${d.filter(x => !/^\d{4}-\d\d-\d\d/.test(x.end_date || '')).length} without end date`);
   const out = [];
   for (const x of d) {
     if (x.status !== 'Active' || !/^\d{4}-\d\d-\d\d/.test(x.end_date || '')) continue;
@@ -122,13 +130,85 @@ async function enrichSteam(g) {
   }
   return result;
 }
+
+// ---- Growth extras: archive, RSS feed, sitemap, Telegram and Discord alerts ----
+const gkey = g => `${g.s}|${g.t}|${g.e}`;
+const xml = v => String(v ?? '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+const utc = iso => new Date(iso).toUTCString().replace('GMT', 'UTC');
+const STORE_NAME = { Epic: 'Epic Games', Steam: 'Steam', Xbox: 'Xbox', PlayStation: 'PlayStation' };
+
+async function postJSON(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+}
+async function notify(fresh) {
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID, hook = process.env.DISCORD_WEBHOOK_URL;
+  if (!fresh.length || !((token && chat) || hook)) return;
+  for (const g of fresh.slice(0, 10)) {
+    const text = `\u{1F3AE} NEW FREE GAME\n${g.t} (${STORE_NAME[g.s] || g.s})\n${g.k === 'keep' ? 'Free to keep' : 'Free for a limited time'}\nEnds: ${utc(g.e)}\n${g.u}\n\nAll free drops: ${SITE}`;
+    if (token && chat) {
+      try { await postJSON(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text }); }
+      catch (e) { console.warn('Telegram alert failed: ' + String(e.message).split(token).join('***')); }
+    }
+    if (hook) {
+      try { await postJSON(hook, { content: text }); }
+      catch (e) { console.warn('Discord alert failed: ' + e.message); }
+    }
+  }
+  console.log(`Sent alerts for ${Math.min(fresh.length, 10)} new game(s).`);
+}
+async function buildExtras(games, updated) {
+  const arch = await readJSON('archive.json', { games: [] });
+  const list = Array.isArray(arch.games) ? arch.games : [];
+  const hadArchive = list.length > 0; // first run only fills the archive, without sending alerts
+  const have = new Set(list.map(gkey));
+  const fresh = [];
+  for (const g of games) {
+    if (have.has(gkey(g))) continue;
+    list.push({ t: g.t, s: g.s, k: g.k, e: g.e, u: g.u, image: g.image, originalPrice: g.originalPrice, first: updated });
+    fresh.push(g);
+  }
+  list.sort((a, b) => Date.parse(b.e) - Date.parse(a.e));
+  await writeFile('archive.json', JSON.stringify({ games: list.slice(0, 3000) }, null, 2) + '\n');
+
+  const recent = [...list].sort((a, b) => Date.parse(b.first || b.e) - Date.parse(a.first || a.e)).slice(0, 30);
+  const items = recent.map(g => `    <item>
+      <title>${xml(`FREE: ${g.t} (${STORE_NAME[g.s] || g.s})`)}</title>
+      <link>${xml(g.u || SITE)}</link>
+      <guid isPermaLink="false">${xml(gkey(g))}</guid>
+      <pubDate>${utc(g.first || g.e)}</pubDate>
+      <description>${xml(`${g.k === 'keep' ? 'Free to keep' : 'Free for a limited time'} on ${STORE_NAME[g.s] || g.s}. Offer ends ${utc(g.e)}.`)}</description>
+    </item>`).join('\n');
+  await writeFile('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Free Drop: new free games</title>
+    <link>${SITE}</link>
+    <description>Free PC games on Epic Games, Steam and Xbox as soon as they are tracked.</description>
+    <language>en</language>
+    <lastBuildDate>${utc(updated)}</lastBuildDate>
+${items}
+  </channel>
+</rss>
+`);
+  const day = updated.slice(0, 10);
+  await writeFile('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE}</loc><lastmod>${day}</lastmod><changefreq>hourly</changefreq></url>
+  <url><loc>${SITE}archive.html</loc><lastmod>${day}</lastmod><changefreq>daily</changefreq></url>
+</urlset>
+`);
+  if (hadArchive) await notify(fresh);
+}
+
 const prev = await readJSON('games.json', { games: [] });
 const manual = await readJSON('manual.json', []);
 if (!Array.isArray(manual)) throw Error('manual.json must contain an array');
 let games = [];
+let epicFailed = false;
 for (const [name, fn] of [['Epic', epic], ['Steam', steam], ['GamerPower', gamerpower]]) {
   try { const got = await fn(); console.log(`${name}: ${got.length} free game(s)`); games.push(...got); }
-  catch (err) { console.warn(`${name} failed (${err.message}). Keeping previous ${name} entries.`); games.push(...(prev.games || []).filter(g => g.auto && (name === 'GamerPower' ? g.src === 'gp' : g.s === name && g.src !== 'gp'))); }
+  catch (err) { console.warn(`${name} failed (${err.message}). Keeping previous ${name} entries.`); if (name === 'Epic') epicFailed = true; games.push(...(prev.games || []).filter(g => g.auto && (name === 'GamerPower' ? g.src === 'gp' : g.s === name && g.src !== 'gp'))); }
 }
 games.push(...manual);
 const now = Date.now(), seen = new Set();
@@ -142,5 +222,12 @@ for (let i = 0; i < games.length; i++) {
   try { games[i] = await enrichSteam(g); }
   catch (err) { console.warn(`Steam metadata unavailable for ${g.t}: ${err.message}`); }
 }
-await writeFile('games.json', JSON.stringify({ updated: new Date().toISOString(), games }, null, 2) + '\n');
+const upNow = Date.now(), upSeen = new Set();
+const upcomingOut = (epicFailed ? (prev.upcoming || []) : upcoming)
+  .filter(u => u && u.t && Date.parse(u.start) > upNow)
+  .filter(u => { const k = `${u.s}|${u.t}|${u.start}`; if (upSeen.has(k)) return false; upSeen.add(k); return true; })
+  .sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).slice(0, 12);
+const updated = new Date().toISOString();
+await writeFile('games.json', JSON.stringify({ updated, games, upcoming: upcomingOut }, null, 2) + '\n');
+await buildExtras(games, updated);
 console.log(`Wrote games.json with ${games.length} game(s).`);

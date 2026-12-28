@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b15">
+<title>Free PC games archive | Free Drop</title>
+<meta name="description" content="Every free game offer on Epic Games, Steam and Xbox that Free Drop has tracked, grouped by month.">
+<link rel="canonical" href="https://shubhamhr26.github.io/free-drop/archive.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:title" content="Free PC games archive | Free Drop"><meta property="og:description" content="Every free game offer tracked by Free Drop, by month."><meta property="og:url" content="https://shubhamhr26.github.io/free-drop/archive.html"><meta property="og:image" content="https://shubhamhr26.github.io/free-drop/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090c1b;--ink:#f4f6ff;--muted:#b0b9d1;--line:#a6b9ff29;--cyan:#60f5ff;--lime:#b7ff88;--orange:#ffd197;--head:Orbitron,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:400 15px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 9% 5%,#433071aa,transparent 42%),radial-gradient(ellipse at 91% 24%,#12506783,transparent 42%),var(--bg);background-attachment:fixed}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.shell{max-width:900px;margin:auto;padding:0 20px 50px}header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{font:900 20px var(--head)}.brand em{color:#a4f7ff;font-style:normal}.back{color:var(--cyan);font-weight:600}
+h1{font:900 clamp(26px,5vw,40px)/1.15 var(--head);margin:20px 0 8px}.lead{color:var(--muted);margin:0 0 26px}
+h2{font:700 18px var(--head);margin:30px 0 12px;color:#d7ddf5}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li a{display:flex;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:18px;background:#ffffff08;transition:border-color .2s,background .2s}
+li a:hover{border-color:#60f5ff77;background:#ffffff10}
+img{width:110px;height:62px;object-fit:cover;border-radius:12px;flex:none;background:#171c37}
+.ph{width:110px;height:62px;border-radius:12px;flex:none;display:grid;place-items:center;font:900 22px var(--head);color:var(--cyan);background:#171c37}
+.t{font-weight:600;overflow-wrap:anywhere}.m{color:var(--muted);font-size:13px}.keep{color:var(--lime)}.play{color:var(--orange)}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:20px}
+@media(max-width:520px){img,.ph{width:84px;height:48px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><a class="brand" href="./">FREE<em>DROP</em></a><a class="back" href="./">&larr; Live drops</a></header>
+<main>
+<h1>Free game archive</h1>
+<p class="lead">Every free offer Free Drop has tracked, newest first. Offers listed here may already be over, so check the live page for what you can claim today.</p>
+<div id="out" aria-live="polite">Loading&hellip;</div>
+</main>
+</div>
+<script>
+'use strict';
+const NAMES={Epic:'Epic Games',Steam:'Steam',Xbox:'Xbox',PlayStation:'PlayStation'};
+const https=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:null}catch{return null}};
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
+fetch('archive.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  const out=document.getElementById('out'),list=(d.games||[]).filter(g=>g&&g.t&&Number.isFinite(Date.parse(g.e)));
+  out.replaceChildren();
+  if(!list.length){out.append(el('div','empty','The archive is empty for now. It fills up automatically as new free games are tracked.'));return}
+  const groups=new Map();
+  for(const g of list){const k=new Date(g.e).toLocaleString('en',{month:'long',year:'numeric',timeZone:'UTC'});if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g)}
+  for(const [month,items] of groups){
+    out.append(el('h2','',month+' ('+items.length+')'));
+    const ul=el('ul');
+    for(const g of items){
+      const li=el('li'),a=el('a');a.href=https(g.u)||'./';a.target='_blank';a.rel='noopener noreferrer';
+      const img=https(g.image);
+      if(img){const i=el('img');i.alt='';i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';i.onerror=()=>i.replaceWith(el('div','ph',g.t.charAt(0).toUpperCase()));i.src=img;a.append(i)}else a.append(el('div','ph',g.t.charAt(0).toUpperCase()));
+      const box=el('div'),m=el('div','m');
+      m.append((NAMES[g.s]||g.s)+' \u00b7 ');
+      m.append(el('span',g.k==='keep'?'keep':'play',g.k==='keep'?'Keep forever':'Limited-time play'));
+      m.append(' \u00b7 '+(Date.parse(g.e)>Date.now()?'ends ':'ended ')+new Date(g.e).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'})+(g.originalPrice?' \u00b7 worth '+g.originalPrice:''));
+      box.append(el('div','t',g.t),m);a.append(box);li.append(a);ul.append(li);
+    }
+    out.append(ul);
+  }
+}).catch(()=>{document.getElementById('out').replaceChildren(el('div','empty','Could not load archive.json. Open this page from the GitHub Pages link.'))});
+</script>
+</body>
+</html>

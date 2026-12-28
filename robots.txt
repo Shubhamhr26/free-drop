@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shubhamhr26.github.io/free-drop/sitemap.xml
