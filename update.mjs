@@ -67,6 +67,7 @@ async function steam() {
 async function gamerpower() {
   const d = await getJSON('https://www.gamerpower.com/api/filter?platform=steam.xbox-one.xbox-series-xs.ps4.ps5&type=game&sort-by=date');
   if (!Array.isArray(d)) return []; // the API answers with an object when nothing matches
+    console.log(`GamerPower raw: ${d.length} item(s), ${d.filter(x => !/^\d{4}-\d\d-\d\d/.test(x.end_date || '')).length} without end date`);
   const out = [];
   for (const x of d) {
     if (x.status !== 'Active' || !/^\d{4}-\d\d-\d\d/.test(x.end_date || '')) continue;
