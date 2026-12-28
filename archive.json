@@ -1,1 +1,13 @@
-{"games":[]}
+{
+  "games": [
+    {
+      "t": "Alien: Isolation",
+      "s": "Epic",
+      "k": "keep",
+      "e": "2026-12-29T16:00:00.000Z",
+      "u": "https://store.epicgames.com/en-US/p/alien-isolation",
+      "image": "https://cdn1.epicgames.com/df37f065c3f14eadbf011177396e2966/offer/EGS_AlienIsolation_CreativeAssembly_S5-1920x1080-1cf3b9a86adcefeebf903451b1b3fb49.jpg",
+      "first": "2026-12-28T21:23:04.525Z"
+    }
+  ]
+}
