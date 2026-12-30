@@ -1,6 +1,15 @@
 {
   "games": [
     {
+      "t": "Another Crab's Treasure",
+      "s": "Epic",
+      "k": "keep",
+      "e": "2026-12-31T16:00:00.000Z",
+      "u": "https://store.epicgames.com/en-US/p/another-crabs-treasure-643c46",
+      "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
+      "first": "2026-12-30T20:59:31.320Z"
+    },
+    {
       "t": "The Survivalists",
       "s": "Epic",
       "k": "keep",

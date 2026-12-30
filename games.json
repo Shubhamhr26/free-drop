@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-30T13:29:40.932Z",
+  "updated": "2026-12-30T20:59:31.320Z",
   "games": [
     {
-      "t": "The Survivalists",
+      "t": "Another Crab's Treasure",
       "s": "Epic",
       "k": "keep",
-      "e": "2026-12-30T16:00:00.000Z",
+      "e": "2026-12-31T16:00:00.000Z",
       "n": "Free to keep on the Epic Games Store until the offer ends.",
-      "u": "https://store.epicgames.com/en-US/p/the-survivalists-a43bfc",
+      "u": "https://store.epicgames.com/en-US/p/another-crabs-treasure-643c46",
       "auto": true,
-      "image": "https://cdn1.epicgames.com/spt-assets/461d258b51204df48ff688cd5a1dcf76/the-survivalists-fldzj.png",
+      "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
       "currentPrice": "0",
       "currency": "USD",
       "priceRegion": "US"
@@ -17,10 +17,10 @@
   ],
   "upcoming": [
     {
-      "t": "Mystery Game 15 - Holiday Sale 2026",
+      "t": "Mystery Game 16 - Holiday Sale 2026",
       "s": "Epic",
-      "start": "2026-12-30T16:00:00.000Z",
-      "e": "2026-12-31T16:00:00.000Z",
+      "start": "2026-12-31T16:00:00.000Z",
+      "e": "2027-01-07T16:00:00.000Z",
       "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
       "u": "https://store.epicgames.com/en-US/p/[]"
     }
