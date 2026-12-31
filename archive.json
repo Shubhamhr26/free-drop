@@ -1,6 +1,15 @@
 {
   "games": [
     {
+      "t": "PAYDAY 3",
+      "s": "Epic",
+      "k": "keep",
+      "e": "2027-01-07T16:00:00.000Z",
+      "u": "https://store.epicgames.com/en-US/p/payday-3",
+      "image": "https://cdn1.epicgames.com/spt-assets/9e95cc2275034ed6b2e3786f8d50110e/payday-3-xcwwt.jpg",
+      "first": "2026-12-31T19:21:07.751Z"
+    },
+    {
       "t": "Another Crab's Treasure",
       "s": "Epic",
       "k": "keep",
